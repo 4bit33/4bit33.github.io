@@ -30,7 +30,7 @@ const DIGITS = {
 const plate = document.querySelector("#sign"), number = [...plate.dataset.n].map((d, k, all) => [DIGITS[d], (2 * k - all.length + 1) * 9]); // [shape, half tiles from the middle]
 const soft = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const logo = [...document.querySelectorAll(".cube use")].map((el) => ({ el, h: 0, v: 0 }));
-const rings = [], ptr = { x: 0, y: 0, cx: 0, cy: 0, seen: -9, over: undefined, touch: false, scrolled: -9, power: 1 };
+const rings = [], ptr = { x: 0, y: 0, cx: 0, cy: 0, seen: -9, mouse: false, touch: false, scrolled: -9, power: 1 };
 let W, VH, pageH, canvasH, dpr, cols, rows, h, v, hot, near, fade, phase, unit, sign, glow, quiet, lift, offset = -1e9, lead = 0, now = 0;
 
 function layout() {
@@ -38,19 +38,22 @@ function layout() {
   canvasH = min(pageH, VH + 2 * PAD); cv.style.height = canvasH + "px"; cv.width = W * dpr; cv.height = canvasH * dpr; offset = -1e9; lead = 0;
   U = min(W < 700 ? min(13, W / 36) : 20, number.length > 2 ? W / 57 : 20); K = U / Math.sqrt(3); UP = U * 1.3;
   cols = ceil(W / U / 2) + 1; rows = ceil(pageH / K) + 2; const n = cols * rows;
-  h = new Float32Array(n); v = new Float32Array(n); hot = new Float32Array(n); fade = new Float32Array(n); phase = new Float32Array(n);
+  h = new Float32Array(n); v = new Float32Array(n); hot = new Float32Array(n);
   quiet = new Float32Array(n).fill(1); lift = new Float32Array(n).fill(1);
-  near = new Int8Array(n).fill(-1); // the closest project, or -2 when a project covers the tile
-  const boxes = cards.map(({ el }) => { const b = el.getBoundingClientRect(); return [b.left, b.top + scrollY, b.right, b.bottom + scrollY]; });
+  // The closest project of every tile and, n places further, the second closest: their colours blend between them. -2: a project covers the tile.
+  near = new Int8Array(2 * n).fill(-1); fade = new Float32Array(2 * n); phase = new Float32Array(2 * n);
+  for (const c of cards) { const b = c.el.getBoundingClientRect(); c.box = [b.left, b.top + scrollY, b.right, b.bottom + scrollY]; }
   for (let i = 0; i < n; i++) {
-    const x = tileX(i), y = tileY(i); let best = 90;
-    boxes.forEach(([l, t, r, b], k) => {
+    const x = tileX(i), y = tileY(i); let best = 90, second = 90;
+    cards.forEach(({ box: [l, t, r, b] }, k) => {
       if (x > l + U && x < r - U && y > t + UP + K && y < b - K) return void (near[i] = -2, best = -1);
       const px = min(r, max(l, x)), py = min(b, max(t, y)), d = hypot(x - px, y - py);
-      if (d >= best) return;
-      best = d; near[i] = k; fade[i] = exp(-((d / 40) ** 2));
+      if (d >= second) return;
+      let j = i + n;
+      if (d < best) { near[j] = near[i]; fade[j] = fade[i]; phase[j] = phase[i]; second = best; best = d; j = i; } else second = d;
+      near[j] = k; fade[j] = exp(-((d / 40) ** 2));
       const w = r - l, ht = b - t, along = py - t < 1 ? px - l : r - px < 1 ? w + py - t : b - py < 1 ? w + ht + r - px : 2 * w + ht + b - py;
-      phase[i] = along / (2 * (w + ht)) * 2 * PI * max(1, Math.round((w + ht) / 330));
+      phase[j] = along / (2 * (w + ht)) * 2 * PI * max(1, Math.round((w + ht) / 330));
     });
   }
   // The number is cut out of the floor. Its digits stand a whole number of tiles apart, so equal ones are the same.
@@ -92,25 +95,28 @@ function step(dt) {
   while (rings.length && now - rings[0].t > 4) rings.shift();
   const melt = ptr.touch && now - ptr.scrolled < .5; // a finger that scrolls does not drag the hill over the page
   ptr.power += (!melt - ptr.power) * min(1, dt * (melt ? 14 : 2.5));
-  const idle = now - ptr.seen > 6, k = ptr.power < .05 ? 1 : 1 - exp(-dt * (idle ? 1.6 : 16)); // nobody moves the mouse, or a phone: it wanders by itself
+  const idle = !ptr.mouse && now - ptr.seen > 6, k = ptr.power < .05 ? 1 : 1 - exp(-dt * (idle ? 1.6 : 16)); // no mouse on the page, or a phone: it wanders by itself
   ptr.x += ((idle ? W * (.5 + .46 * sin(now * .31)) : ptr.cx) - ptr.x) * k;
   ptr.y += (scrollY + (idle ? VH * (.5 + .42 * sin(now * .47 + 1)) : ptr.cy) - ptr.y) * k;
-  const mid = scrollY + VH / 2;
-  const active = ptr.over !== undefined ? ptr.over : cards.find(({ el }) => { const t = el.offsetTop; return mid > t && mid < t + el.offsetHeight; })?.el;
-  for (const c of cards) c.on += ((c.el === active) - c.on) * min(1, dt * 5);
+  // One project glows: the one under the mouse or right next to it. Without a mouse, the one in the middle of the screen.
+  const py = scrollY + (ptr.mouse ? ptr.cy : VH / 2); let lit, closest = 60;
+  for (const c of cards) { const [l, t, r, b] = c.box, d = hypot(ptr.mouse ? max(l - ptr.cx, 0, ptr.cx - r) : 0, max(t - py, 0, py - b)); if (d < closest) { closest = d; lit = c; } }
+  for (const c of cards) c.on += ((c === lit) - c.on) * min(1, dt * 5);
 
-  const [r0, r1] = seenRows(); h.fill(0, 0, r0 * cols); h.fill(0, r1 * cols);
-  let best = lead, bestD = away(tileX(lead), tileY(lead), ptr) - 9; // the pink tile changes only when another one is clearly closer
+  const n = h.length, [r0, r1] = seenRows(); h.fill(0, 0, r0 * cols); h.fill(0, r1 * cols);
+  // The bright tile is the one whose top, already lifted, is right under the pointer: there this is at most 1.
+  const mx = ptr.mouse ? ptr.cx : ptr.x, my = ptr.mouse ? scrollY + ptr.cy : ptr.y, under = (i) => Math.abs(tileX(i) - mx) / U + Math.abs(tileY(i) - h[i] * UP - my) / K;
+  let best = lead, least = under(lead) - .1;
   for (let i = r0 * cols; i < r1 * cols; i++) {
-    const c = near[i]; if (c === -2) continue;
-    const x = tileX(i), y = tileY(i), d = away(x, y, ptr);
-    if (d < bestD) { bestD = d; best = i; }
+    if (near[i] === -2) continue;
+    const x = tileX(i), y = tileY(i), d = away(x, y - UP, ptr), u = under(i);
+    if (u < least) { least = u; best = i; }
     let to = d < 260 ? ptr.power * exp(-((d / 95) ** 2)) : 0;
     if (rings.length) to = max(to, ripple(x, y));
     to *= lift[i];
-    if (c >= 0 && cards[c].on > .01) to = max(to, cards[c].on * fade[i] * (.3 + .5 * (.5 + .5 * cos(phase[i] - now * 1.7)) ** 2));
+    for (let j = i; j < 2 * n && near[j] >= 0; j += n) { const { on } = cards[near[j]]; if (on > .01) to = max(to, on * fade[j] * (.3 + .5 * (.5 + .5 * cos(phase[j] - now * 1.7)) ** 2)); }
     v[i] += ((to - h[i]) * 90 - v[i] * 14) * dt; h[i] += v[i] * dt;
-    hot[i] += ((i === lead && d < 60 && ptr.power > .5) - hot[i]) * min(1, dt * 9);
+    hot[i] += ((i === lead && u < 1.2 && ptr.power > .5 ? min(1, lift[i] * 2) : 0) - hot[i]) * min(1, dt * (i === lead ? 30 : 12));
   }
   lead = best;
   for (const b of logo) {
@@ -129,21 +135,21 @@ function draw() {
   for (let i = first; i < last; i++) {
     if (near[i] === -2) continue;
     const x = tileX(i), y = tileY(i), e = sign[i] ? 0 : max(wave(x, y) * quiet[i], glow[i] * (.66 + .16 * sin(x * .006 + y * .009 - now * .8)));
-    if (h[i] > .02) up.push(i, e); else if (!sign[i]) flat[e * (LEVELS - 1) | 0].push(x, y);
+    if (h[i] > .02 || hot[i] > .02) up.push(i, e); else if (!sign[i]) flat[e * (LEVELS - 1) | 0].push(x, y);
   }
   flat.forEach((list, n) => {
     const e = n / (LEVELS - 1), w = wide(e), q = w * K / U; g.fillStyle = css(mix(REST, CREST, e)); g.beginPath();
-    for (let k = 0; k < list.length; k += 2) { const x = list[k], y = list[k + 1]; g.moveTo(x - w, y); g.lineTo(x, y - q); g.lineTo(x + w, y); g.lineTo(x, y + q); g.closePath(); }
+    for (let k = 0; k < list.length; k += 2) { const x = list[k], y = list[k + 1]; g.moveTo(x - w, y); g.lineTo(x, y - q); g.lineTo(x + w, y); g.lineTo(x, y + q); g.closePath(); if (k % 48 === 46) { g.fill(); g.beginPath(); } } // 24 tiles at a time: Chrome is slow at one huge path
     g.fill();
   });
   for (let j = 0; j < up.length; j += 2) {
-    const i = up[j], e = up[j + 1], x = tileX(i), y = tileY(i), k = min(1, h[i]), t = y - h[i] * UP, c = cards[near[i]];
-    const w = wide(e) + (U - 1.2 - wide(e)) * min(1, k * 2.4), q = w * K / U, tint = c ? c.on * fade[i] : 0;
-    const lamp = sign[i] ? PINK : mix(tint ? mix(LIGHT, c.rgb, tint) : LIGHT, PINK, hot[i]), from = sign[i] ? DARK : mix(REST, CREST, e);
+    const i = up[j], e = up[j + 1], x = tileX(i), y = tileY(i), k = max(0, min(1, h[i])), t = y - max(0, h[i]) * UP, c = cards[near[i]], c2 = cards[near[i + h.length]];
+    const w = wide(e) + (U - 1.2 - wide(e)) * min(1, max(k * 2.4, hot[i])), q = w * K / U, by = exp(-((away(x, y - UP, ptr) / 110) ** 2)), t1 = c ? max(c.on, by) * fade[i] : 0, t2 = c2 ? max(c2.on, by) * fade[i + h.length] : 0, tint = min(1, t1 + t2);
+    const lamp = sign[i] ? PINK : mix(tint ? mix(LIGHT, t2 ? mix(c.rgb, c2.rgb, t2 / (t1 + t2)) : c.rgb, tint) : LIGHT, c ? mix(PINK, c.rgb, soft(0, .3, t1)) : PINK, hot[i]), from = sign[i] ? DARK : mix(REST, CREST, e);
     const side = mix([95, 98, 110], lamp, max(tint, hot[i], sign[i]) * .5);
     quad(css(mix(DARK, side, k * .5)), x - w, t, x, t + q, x, y + q, x - w, y);
     quad(css(mix(DARK, side, k * .28)), x + w, t, x, t + q, x, y + q, x + w, y);
-    quad(css(mix(from, lamp, max(k ** (2.2 - max(tint, sign[i])), hot[i] * k))), x, t - q, x + w, t, x, t + q, x - w, t);
+    quad(css(mix(from, lamp, max(k ** (2.2 - max(tint, sign[i])), hot[i]))), x, t - q, x + w, t, x, t + q, x - w, t);
   }
   for (const b of logo) b.el.setAttribute("transform", `translate(0 ${(-24 * b.h).toFixed(2)})`);
 }
@@ -151,9 +157,9 @@ function draw() {
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // then the floor stands still
 let last = 0;
 const frame = (t) => { step(min(.04, (t - last) / 1000)); last = t; draw(); requestAnimationFrame(frame); };
-for (const type of ["pointermove", "pointerdown"]) addEventListener(type, (e) => { ptr.cx = e.clientX; ptr.cy = e.clientY; ptr.seen = now; ptr.touch = e.pointerType !== "mouse"; if (!ptr.touch) ptr.over = e.target.closest?.("article") ?? null; });
-document.documentElement.addEventListener("pointerleave", () => { ptr.seen = min(ptr.seen, now - 5); ptr.over = undefined; });
-addEventListener("click", (e) => { if (e.detail) rings.push({ x: e.clientX, y: e.clientY + scrollY, t: now }); });
+for (const type of ["pointermove", "pointerdown"]) addEventListener(type, (e) => { ptr.cx = e.clientX; ptr.cy = e.clientY; ptr.seen = now; ptr.touch = e.pointerType !== "mouse"; if (!ptr.touch) ptr.mouse = true; });
+document.documentElement.addEventListener("pointerleave", () => { ptr.seen = min(ptr.seen, now - 5); ptr.mouse = false; });
+addEventListener("click", (e) => { if (e.detail) rings.push({ x: e.clientX, y: e.clientY + scrollY, t: now }); if (rings.length > 4) rings.shift(); }); // every wave lifts more tiles
 addEventListener("scroll", () => { ptr.scrolled = now; if (calm) draw(); }, { passive: true });
 for (const b of logo) b.el.addEventListener("click", () => b.el.classList.toggle("on"));
 new ResizeObserver(() => { layout(); draw(); }).observe(document.body);
