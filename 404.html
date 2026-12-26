@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>404 · 4bit33</title>
+<meta name="theme-color" content="#121318">
+<!-- GitHub Pages shows this file at any wrong address, so every path starts with / -->
+<link rel="icon" href="/favicon.svg">
+<script>{let l;try{l=localStorage.lang}catch{}document.documentElement.lang=l||(/^uk/.test(navigator.language)?"uk":"en")}</script>
+<link rel="stylesheet" href="/site.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column;overflow-y:auto}
+.bar{width:100%}
+#sign{flex:1;min-height:max(200px,min(37vw,400px))}
+#who{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-block:0 clamp(56px,11vh,110px)}
+h1{font-size:clamp(30px,4vw,46px);font-weight:700}
+#who p{color:var(--soft);max-width:30em}
+#who .key{margin-top:22px}
+@media(max-width:560px){#who .key i{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+</style>
+</head>
+<body>
+<canvas id="floor" aria-hidden="true"></canvas>
+<nav class="bar wrap">
+ <button class="key" id="lang" type="button"><span><b lang="en">УК</b><b lang="uk">EN</b><i lang="en">Українською</i><i lang="uk">In English</i></span></button>
+</nav>
+<div id="sign" data-n="404" aria-hidden="true"></div>
+<main class="wrap" id="who">
+ <h1><span lang="en">Nothing here</span><span lang="uk">Тут порожньо</span></h1>
+ <p><span lang="en">There is no such page. The address may have a typo.</span><span lang="uk">Такої сторінки немає. Можливо, в адресі одрук.</span></p>
+ <a class="key" href="/"><span><i lang="en">Home page</i><i lang="uk">На головну</i></span></a>
+</main>
+<script src="/site.js"></script>
+</body>
+</html>

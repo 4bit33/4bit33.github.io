@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>4bit33</title>
+<meta name="description" content="Free programs by 4bit33 for Windows, Linux, Android, Firefox and Minecraft.">
+<meta property="og:title" content="4bit33">
+<meta property="og:description" content="hardware · code · games">
+<meta property="og:image" content="https://4bit33.dev/img/4bit33.png">
+<meta property="og:url" content="https://4bit33.dev/">
+<meta name="theme-color" content="#121318">
+<link rel="icon" href="favicon.svg">
+<link rel="canonical" href="https://4bit33.dev/">
+<script>{let l;try{l=localStorage.lang}catch{}document.documentElement.lang=l||(/^uk/.test(navigator.language)?"uk":"en")}</script>
+<link rel="stylesheet" href="site.css">
+<style>
+.top{display:grid;grid-template-columns:1fr minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(74vh,660px);padding-block:16px 56px}
+h1{font-size:clamp(64px,10.5vw,148px);font-weight:700}h1 b{color:var(--pink)}
+.tag{margin-top:14px;font:clamp(16px,1.7vw,22px)/1.4 Consolas,"Cascadia Mono",ui-monospace,monospace;color:var(--soft);letter-spacing:.06em}
+.lead{margin-top:26px;max-width:26em;font-size:clamp(17px,1.5vw,20px)}
+.cube{width:100%;max-height:min(66vh,560px);overflow:visible}
+.cube use{color:#c9cdd4;cursor:pointer;transition:color .15s}.cube use.on{color:var(--pink)}
+
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(44px,5.4vw,76px);padding-bottom:96px}
+article{position:relative;overflow:hidden;border-radius:22px;background:var(--c);color:var(--t);display:flex;flex-direction:column}
+.wide{grid-column:1/-1;flex-direction:row;align-items:stretch}
+.txt{padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;flex:1}
+.wide .txt{flex:0 0 40%;justify-content:center}
+h2{font-size:clamp(32px,3.6vw,50px);font-weight:700;padding-bottom:.08em}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.go a{min-height:44px;padding:0 18px;display:grid;place-items:center;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--b,var(--t))}
+.go a:first-child{background:var(--b,var(--t));color:var(--bt,var(--c))}
+.small{font-size:14px;opacity:.8}
+.shot{flex:1;position:relative}
+.wide .shot img.s{position:absolute;left:0;top:clamp(24px,4vw,56px);height:calc(100% - clamp(24px,4vw,56px));width:100%;object-fit:cover;object-position:0 0;border-radius:14px 0 0 0;box-shadow:0 18px 50px #0006}
+#foxmate{--glow:#f47a2a;--c:#23404a;--t:#fff;--b:#f47a2a;--bt:#1b0d03;min-height:470px}
+#foxmate h2{display:flex;align-items:center;gap:14px}#foxmate h2 img{width:1.55em}
+#kamidrop{--glow:#ff6a55;--c:#f5efe6;--t:#2a1b17;--b:#b93424;--bt:#fff}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,16px);padding-inline:clamp(16px,3vw,44px);height:clamp(230px,27vw,350px);margin-top:auto}
+.phones img{width:100%;height:120%;object-fit:cover;object-position:0 0;border-radius:14px;box-shadow:0 8px 26px #5b2b1a33;border:1px solid #e2d6c6}
+.phones img:nth-child(2){margin-top:22px}.phones img:nth-child(3){margin-top:44px}
+#airpad{--glow:#4a83ff;--c:#2456c8;--t:#fff;--b:#fff;--bt:#173a8c}
+#airpad .s{margin:auto 0 0 clamp(24px,3vw,44px);height:clamp(230px,27vw,350px);width:100%;object-fit:cover;object-position:0 0;border-radius:12px 0 0 0;box-shadow:0 14px 40px #0006}
+#sabi{--glow:#f0702a;--c:#16181d;--t:#f6ece6;--b:#ee6f2d;--bt:#1d0b02}
+#sabi .shot{display:grid;place-items:center;padding:16px}#sabi .shot img{width:min(100%,440px);height:auto;mask-image:radial-gradient(closest-side,#000 78%,#0000)}
+#fan{--glow:#4db4e6;--c:#0e2a38;--t:#e9f7ff;--b:#4db4e6;--bt:#06202d;min-height:430px}
+#grabby{--glow:#8674ff;--c:#4a38c9;--t:#fff;--b:#86f79a;--bt:#0a2b12}
+#cui{--glow:#9fb4f2;--c:#8fa6e6;--t:#141a33;--b:#141a33;--bt:#fff}
+.row{flex-direction:row}.row .pic{flex:0 0 38%;display:grid;place-items:center;padding-right:clamp(16px,2.4vw,36px)}
+#cui .pic{padding:0}#cui .pic img{width:100%;height:100%;object-fit:cover;object-position:100% 100%}
+#sign{height:450px}@media(max-width:699px){#sign{height:300px}}
+footer{background:#121318d9;border-top:1px solid #262933;padding-block:28px 40px;color:var(--soft);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .top{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px;padding-bottom:40px}
+ .cube{order:-1;max-height:300px}h1{font-size:min(25vw,148px)}
+ .wide{flex-direction:column}.wide .txt{flex:none}
+ .wide .shot{flex:none;height:clamp(210px,54vw,400px)}
+ .wide .shot img.s{top:0;left:24px;height:100%;width:calc(100% - 24px)}
+ #foxmate,#fan{min-height:0}
+ #sabi .shot{height:auto;padding:0 16px 24px}#sabi .shot img{width:min(80%,340px)}
+ .phones,#airpad .s{height:clamp(220px,52vw,380px)}
+}
+/* the side is one whole tile wide (W / 18, see U), so a full column of tiles runs beside every project */
+@media(max-width:480px){.wrap{padding-inline:calc(100vw / 18)}.row .pic{flex-basis:32%;padding-right:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <g id="block"><path fill="currentColor" d="M0-35 61 0 0 35-61 0z"/><path fill="#3a3c44" d="M-61 0 0 35v112l-61-35z"/><path fill="#282a31" d="M61 0 0 35v112l61-35z"/></g>
+ <clipPath id="ground"><path d="M-64-150H64V73L0 110-64 73z"/></clipPath>
+</defs></svg>
+
+<canvas id="floor" aria-hidden="true"></canvas>
+<header>
+ <div class="wrap">
+  <nav class="bar">
+   <button class="key" id="lang" type="button"><span><b lang="en">УК</b><b lang="uk">EN</b><i lang="en">Українською</i><i lang="uk">In English</i></span></button>
+   <a class="key curse" href="https://www.curseforge.com/members/4bit33/projects"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg><i>CurseForge</i></span></a>
+   <a class="key" href="https://github.com/4bit33"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><i>GitHub</i></span></a>
+  </nav>
+  <div class="top">
+   <div id="who">
+    <h1>4bit<b>33</b></h1>
+    <p class="tag"><span lang="en">hardware · code · games</span><span lang="uk">залізо · код · ігри</span></p>
+    <p class="lead"><span lang="en">Free programs for Windows, Linux, Android, Firefox and Minecraft. All the code is on GitHub.</span><span lang="uk">Безкоштовні програми для Windows, Linux, Android, Firefox і Minecraft. Увесь код є на GitHub.</span></p>
+   </div>
+   <svg class="cube" viewBox="-140 -92 280 252" aria-hidden="true"><g stroke="#121318" stroke-width="5" stroke-linejoin="round"><g clip-path="url(#ground)" transform="translate(0 -35)"><use href="#block"/></g><g clip-path="url(#ground)" transform="translate(-61 0)"><use href="#block"/></g><g clip-path="url(#ground)" transform="translate(61 0)"><use href="#block" class="on"/></g><g clip-path="url(#ground)" transform="translate(0 35)"><use href="#block"/></g></g></svg>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <article class="wide" id="foxmate">
+  <div class="txt">
+   <h2><img src="img/fox.svg" alt="">Foxmate</h2>
+   <p><span lang="en">Claude Code in your own Firefox. It reads pages, clicks and types on the sites you allow. You see its cursor and can stop it with one button.</span><span lang="uk">Claude Code у твоєму власному Firefox. Читає сторінки, клікає й друкує лише на дозволених сайтах. Ти бачиш його курсор і можеш зупинити однією кнопкою.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/foxmate#install"><span lang="en">Install</span><span lang="uk">Встановити</span></a><a href="https://github.com/4bit33/foxmate/blob/main/PRIVACY.md"><span lang="en">Privacy</span><span lang="uk">Приватність</span></a></div>
+   <p class="small"><span lang="en">Unofficial: not made or endorsed by Anthropic or Mozilla.</span><span lang="uk">Неофіційний: не створений і не схвалений Anthropic чи Mozilla.</span></p>
+  </div>
+  <div class="shot"><img class="s" src="img/foxmate.webp" width="1300" height="733" alt="Claude's cursor on a page and the Stop Claude button"></div>
+ </article>
+
+ <article id="kamidrop">
+  <div class="txt">
+   <h2>KamiDrop</h2>
+   <p><span lang="en">Printing and scanning over Wi-Fi from Android. Finds the printer by itself: no drivers, no accounts, no cloud.</span><span lang="uk">Друк і сканування через Wi-Fi з Android. Сам знаходить принтер: без драйверів, акаунтів і хмари.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/kamidrop/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a><a href="https://github.com/4bit33/kamidrop"><span lang="en">Code</span><span lang="uk">Код</span></a></div>
+  </div>
+  <div class="phones"><img src="img/kami1.webp" alt="Printers nearby" loading="lazy"><img src="img/kami2.webp" alt="Photo layout" loading="lazy"><img src="img/kami3.webp" alt="Scanning" loading="lazy"></div>
+ </article>
+
+ <article id="airpad">
+  <div class="txt">
+   <h2>AirPad</h2>
+   <p><span lang="en">The screen of an iPad or iPhone in a window on Windows, with sound. Nothing to install on the iPad.</span><span lang="uk">Екран iPad або iPhone у вікні на Windows, разом зі звуком. На iPad нічого ставити не треба.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/AirPad/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a><a href="https://github.com/4bit33/AirPad"><span lang="en">Code</span><span lang="uk">Код</span></a></div>
+  </div>
+  <img class="s" src="img/airpad.webp" alt="The AirPad window with a test picture" loading="lazy">
+ </article>
+
+ <article class="wide" id="sabi">
+  <div class="txt">
+   <h2>Sabi Auth</h2>
+   <p><span lang="en">Login without passwords for offline-mode Minecraft servers. Each player has a key instead of a password, and a new computer is confirmed with one click in Discord. For Fabric, NeoForge and Forge.</span><span lang="uk">Вхід без паролів для Minecraft-серверів в офлайн-режимі. Замість пароля в гравця ключ, а новий комп'ютер підтверджується одним кліком у Discord. Для Fabric, NeoForge і Forge.</span></p>
+   <div class="go"><a href="https://www.curseforge.com/minecraft/mc-mods/sabi-auth"><span lang="en">Download</span><span lang="uk">Завантажити</span></a><a href="https://github.com/sabi-mc/sabi-auth"><span lang="en">Code</span><span lang="uk">Код</span></a></div>
+   <p class="small"><span lang="en">錆, sabi, is Japanese for rust.</span><span lang="uk">錆, «сабі», японською означає «іржа».</span></p>
+  </div>
+  <div class="shot"><img src="img/sabi.webp" width="720" height="720" alt="" loading="lazy"></div>
+ </article>
+
+ <article class="row" id="grabby">
+  <div class="txt">
+   <h2>grabby</h2>
+   <p><span lang="en">A window for yt-dlp: choose the quality and format, download video or sound.</span><span lang="uk">Вікно для yt-dlp: вибираєш якість і формат, завантажуєш відео або звук.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/grabby/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a><a href="https://github.com/4bit33/grabby"><span lang="en">Code</span><span lang="uk">Код</span></a></div>
+  </div>
+  <div class="pic"><img src="img/grabby.webp" alt="" loading="lazy"></div>
+ </article>
+
+ <article class="row" id="cui">
+  <div class="txt">
+   <h2>CUI</h2>
+   <p><span lang="en">A Fabric mod for the Minecraft main menu: your own picture, GIF, video or panorama, and your own music.</span><span lang="uk">Fabric-мод для головного меню Minecraft: своя картинка, GIF, відео чи панорама і своя музика.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/cui/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a><a href="https://github.com/4bit33/cui"><span lang="en">Code</span><span lang="uk">Код</span></a></div>
+  </div>
+  <div class="pic"><img src="img/cui.webp" alt="" loading="lazy"></div>
+ </article>
+
+ <article class="wide" id="fan">
+  <div class="txt">
+   <h2>Fan control for Linux</h2>
+   <p><span lang="en">Fan curves in the spirit of FanControl for Windows. Reads your settings file from Windows and finds the same fans in Linux.</span><span lang="uk">Криві для вентиляторів у дусі FanControl для Windows. Читає твій файл налаштувань із Windows і знаходить ті самі вентилятори в Linux.</span></p>
+   <div class="go"><a href="https://github.com/4bit33/Fancontrol-linux"><span lang="en">Install</span><span lang="uk">Встановити</span></a></div>
+  </div>
+  <div class="shot"><img class="s" src="img/fan.webp" alt="Fans and their curves" loading="lazy"></div>
+ </article>
+</main>
+<div id="sign" data-n="33" aria-hidden="true"></div>
+
+<footer><div class="wrap"><span>4bit33</span><span><span lang="en">This page sets no cookies and has no analytics.</span><span lang="uk">На цій сторінці немає cookies й аналітики.</span></span></div></footer>
+
+<script src="site.js"></script>
+</body>
+</html>
